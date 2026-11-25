@@ -48,7 +48,7 @@
   "buffer_font_size": 15,
   "theme": {
     "mode": "dark",
-    "dark": "Carbonfox - opaque",
-    "light": "Ayu Light"
+    "dark": "GitHub Dark High Contrast",
+    "light": "GitHub Light High Contrast"
   }
 }
