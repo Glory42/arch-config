@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // The guard plugin is auto-discovered from ~/.config/opencode/plugins/.
+  // The same rules also live in ~/.config/opencode/AGENTS.md.
+  "permissions": [
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" }
+  ]
+}

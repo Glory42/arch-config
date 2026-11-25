@@ -10,3 +10,7 @@ gtk-3.0/colors.css
 gtk-4.0/colors.css
 foot/theme.ini
 vesktop/quickCss.css
+
+# Python caches from the agent helper scripts
+__pycache__/
+*.pyc

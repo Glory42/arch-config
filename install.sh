@@ -133,6 +133,9 @@ xdg-mime default mpv.desktop audio/mpeg audio/flac audio/ogg audio/x-wav audio/m
 say "installing the toolchains, node and friends, this is the other tea moment"
 mise install || echo "mise could not install everything: run mise install again later"
 
+say "teaching every agent the same two rules: no attribution, no deleted .env files"
+"$DOTS/agent/install.sh"
+
 say "painting everything in one colour, as is tradition"
 "$DOTS/bin/set-theme" Abyss || echo "set-theme did not finish cleanly: run set-theme Abyss again after logging in"
 "$DOTS/bin/apply-appearance" || echo "apply-appearance did not finish cleanly: run it again after logging in"
