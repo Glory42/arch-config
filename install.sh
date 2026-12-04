@@ -127,6 +127,9 @@ done
 echo 'foot.desktop' > ~/.config/xdg-terminals.list
 xdg-mime default imv.desktop image/png image/jpeg image/webp image/gif image/bmp image/svg+xml image/avif image/heif image/tiff
 xdg-mime default org.gnome.Evince.desktop application/pdf
+xdg-mime default libreoffice-writer.desktop application/vnd.oasis.opendocument.text application/vnd.openxmlformats-officedocument.wordprocessingml.document application/msword application/rtf
+xdg-mime default libreoffice-calc.desktop application/vnd.oasis.opendocument.spreadsheet application/vnd.openxmlformats-officedocument.spreadsheetml.sheet application/vnd.ms-excel text/csv text/tab-separated-values
+xdg-mime default libreoffice-impress.desktop application/vnd.oasis.opendocument.presentation application/vnd.openxmlformats-officedocument.presentationml.presentation application/vnd.ms-powerpoint
 xdg-mime default mpv.desktop video/mp4 video/x-matroska video/webm video/quicktime video/x-msvideo video/mpeg video/ogg
 xdg-mime default mpv.desktop audio/mpeg audio/flac audio/ogg audio/x-wav audio/mp4 audio/aac audio/opus
 
@@ -139,5 +142,6 @@ say "teaching every agent the same two rules: no attribution, no deleted .env fi
 say "painting everything in one colour, as is tradition"
 "$DOTS/bin/set-theme" Abyss || echo "set-theme did not finish cleanly: run set-theme Abyss again after logging in"
 "$DOTS/bin/apply-appearance" || echo "apply-appearance did not finish cleanly: run it again after logging in"
+"$DOTS/bin/libreoffice-config" || echo "LibreOffice settings did not apply: close LibreOffice and run libreoffice-config again"
 
 say "done: log out and back in, then pretend it always looked this good"

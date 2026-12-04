@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Sets the few LibreOffice options the dots rely on, without touching the rest of its profile.
+
+LibreOffice stores user settings in registrymodifications.xcu and rewrites the file as it runs.
+This merges two values into it, keeping every existing item and every recent document intact:
+  - the dark Colibre icons, so the toolbar is readable on the dark GTK chrome
+  - a white document page, so Writer and Calc still look like the thing that gets printed
+"""
+import os
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+OOR = "http://openoffice.org/2001/registry"
+OOR_NS = "{%s}" % OOR
+SETTINGS = {
+    "/org.openoffice.Office.Common/Misc": {
+        "SymbolStyle": "colibre_dark",
+    },
+    "/org.openoffice.Office.Common/Appearance": {
+        "UseOnlyWhiteDocBackground": "true",
+    },
+}
+
+
+def config_roots():
+    """LibreOffice still writes to ~/.config when XDG_CONFIG_HOME points somewhere else."""
+    roots = []
+    if os.environ.get("XDG_CONFIG_HOME"):
+        roots.append(Path(os.environ["XDG_CONFIG_HOME"]))
+    roots.append(Path.home() / ".config")
+    return roots
+
+
+def profile_file():
+    """The newest LibreOffice profile, or None when LibreOffice is not installed yet."""
+    profiles = []
+    for root in config_roots():
+        profiles.extend((root / "libreoffice").glob("*/user/registrymodifications.xcu"))
+    return max(profiles, key=lambda path: path.stat().st_mtime) if profiles else None
+
+
+def create_profile():
+    """Asks LibreOffice for a fresh profile, which also creates its registry file."""
+    libreoffice = shutil.which("libreoffice") or shutil.which("soffice")
+    if not libreoffice:
+        return None
+    try:
+        subprocess.run(
+            [libreoffice, "--headless", "--nologo", "--nodefault", "--norestore",
+             "--terminate_after_init"],
+            timeout=60,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return profile_file()
+
+
+def using_libreoffice():
+    """True for a live process, ignoring the defunct ones a killed launcher can leave behind."""
+    try:
+        states = subprocess.run(
+            ["ps", "-C", "soffice.bin", "-o", "stat="],
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.split()
+    except OSError:
+        return False
+    return any(not state.startswith("Z") for state in states)
+
+
+def set_property(root, path, name, setting_value):
+    """Sets one property, removing duplicates a previous merge or LibreOffice may have left."""
+    items = [
+        node for node in root.findall("item")
+        if node.get(OOR_NS + "path") == path
+    ]
+
+    found = None
+    for item in items:
+        for prop in list(item.findall("prop")):
+            if prop.get(OOR_NS + "name") != name:
+                continue
+            if found is None:
+                found = prop
+            else:
+                item.remove(prop)  # keep the first copy, drop the rest
+
+    if found is None:
+        if items:
+            item = items[0]
+        else:
+            item = ET.SubElement(root, "item")
+            item.set(OOR_NS + "path", path)
+        found = ET.SubElement(item, "prop")
+        found.set(OOR_NS + "name", name)
+
+    found.set(OOR_NS + "op", "fuse")
+    value = found.find("value")
+    if value is None:
+        value = ET.SubElement(found, "value")
+    for child in list(value):
+        value.remove(child)
+    value.text = setting_value
+
+
+def merge(path):
+    ET.register_namespace("oor", OOR)
+    ET.register_namespace("xs", "http://www.w3.org/2001/XMLSchema")
+    ET.register_namespace("xsi", "http://www.w3.org/2001/XMLSchema-instance")
+
+    tree = ET.parse(path)
+    root = tree.getroot()
+
+    for setting_path, properties in SETTINGS.items():
+        for prop_name, setting_value in properties.items():
+            set_property(root, setting_path, prop_name, setting_value)
+
+    tmp = path.with_name(path.name + ".tmp")
+    tree.write(tmp, encoding="UTF-8", xml_declaration=True)
+    shutil.copymode(path, tmp)
+    os.replace(tmp, path)
+
+
+def main():
+    if using_libreoffice():
+        print("libreoffice-config: LibreOffice is running, close it and run this again", file=sys.stderr)
+        return 0
+
+    path = profile_file() or create_profile()
+    if path is None:
+        print("libreoffice-config: no LibreOffice profile yet, nothing to do", file=sys.stderr)
+        return 0
+
+    merge(path)
+    print(f"libreoffice-config: dark icons and white pages in {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

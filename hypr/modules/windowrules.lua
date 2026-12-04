@@ -40,6 +40,13 @@ hl.window_rule({
     focus_on_activate = true,
 })
 
+hl.window_rule({
+    -- Writer, Calc and friends live on the documents workspace; a fullscreen slideshow keeps the screen awake
+    name         = "libreoffice-to-workspace-2",
+    match        = { class = "^(libreoffice|org\\.libreoffice)[.-].*" },
+    workspace    = "2",
+    idle_inhibit = "fullscreen",
+})
 
 hl.window_rule({
     name      = "browser-to-workspace-3",
@@ -139,6 +146,16 @@ hl.window_rule({
     match  = { class = "org\\.qbittorrent\\.qBittorrent" },
 
     float  = true,
+    center = true,
+})
+
+hl.window_rule({
+    -- The Start Center is a launcher, not a document: give it a window of its own
+    name   = "libreoffice-startcenter-float",
+    match  = { class = "^libreoffice-startcenter$" },
+
+    float  = true,
+    size   = { 1000, 650 },
     center = true,
 })
 
@@ -258,4 +275,3 @@ hl.window_rule({
 --     workspace = "4 silent",
 -- })
 --
-

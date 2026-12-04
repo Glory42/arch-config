@@ -75,6 +75,10 @@ imv
 mpv
 imagemagick
 obsidian
+libreoffice-fresh
+hunspell-en_us
+hyphen-en
+mythes-en
 keepassxc
 chromium
 zed
