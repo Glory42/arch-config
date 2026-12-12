@@ -1,0 +1,60 @@
+#!/bin/bash
+# Custom picker for xdg-desktop-portal-hyprland (XDPH).
+#
+# Chromium-based apps (Vesktop/Discord, browsers) open several ScreenCast
+# sessions for a single screen share: one per source list they ask for, then one
+# for the capture itself. XDPH opens its picker for every session, so a share
+# makes you pick the same monitor two or three times.
+#
+# This wrapper runs the real picker once, keeps the answer for a short while and
+# replays it for the follow-up requests that belong to the same share. Point XDPH
+# at it from ~/.config/hypr/xdph.conf:
+#
+#   screencopy {
+#       custom_picker_binary = share-picker-cache
+#   }
+set -u
+
+ttl=${XDPH_PICKER_CACHE_TTL:-30}
+picker=${XDPH_PICKER_BIN:-hyprland-share-picker}
+state=${XDG_RUNTIME_DIR:-/tmp}/xdph-picker-cache
+
+mkdir -p "$state" || exit 1
+exec 9>"$state/lock" || exit 1
+# concurrent requests (one per source list) wait for the first pick instead of
+# stacking picker windows on top of each other
+flock -w 240 9 || exit 1
+
+# a cached answer is only replayed while it still points at something that exists
+still_valid() {
+    local line=$1 rest value output
+    rest=${line#*\[SELECTION\]}
+    rest=${rest#*/}
+    value=${rest#*:}
+    case "$rest" in
+        screen:*) [[ -n $value && ${XDPH_OUTPUT_SHARING_LIST:-} == *":$value:"* ]] ;;
+        region:*) output=${value%%@*}; [[ -n $output && ${XDPH_OUTPUT_SHARING_LIST:-} == *":$output:"* ]] ;;
+        window:*) [[ -n $value && ${XDPH_WINDOW_SHARING_LIST:-} == *"$value[HC>]"* ]] ;;
+        *) true ;;
+    esac
+}
+
+now=$(date +%s)
+if [ -s "$state/selection" ]; then
+    IFS=$'\t' read -r when line < "$state/selection" || true
+    [[ ${when:-} =~ ^[0-9]+$ ]] || when=0
+    if ((now - when <= ttl)) && still_valid "${line:-}"; then
+        printf '%s\n' "$line"
+        exit 0
+    fi
+fi
+
+out=$("$picker" "$@") || { rm -f "$state/selection"; exit 0; }
+
+sel=$(printf '%s\n' "$out" | grep -m1 '\[SELECTION\]') || sel=
+if [ -n "$sel" ]; then
+    printf '%s\t%s\n' "$(date +%s)" "$sel" >"$state/selection"
+    printf '%s\n' "$sel"
+else
+    rm -f "$state/selection"
+fi
