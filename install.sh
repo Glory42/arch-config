@@ -1,6 +1,8 @@
 #!/bin/bash
 set -e
 DOTS="$(cd "$(dirname "$0")" && pwd)"
+PROJECTS="${PROJECTS:-$HOME/Projects}"
+SYSTEM="$PROJECTS/system"
 
 if [ "$(id -u)" -eq 0 ]; then
     echo "run this as your normal user, it asks for sudo by itself"
@@ -104,12 +106,13 @@ link "$DOTS/vesktop/quickCss.css" ~/.config/vesktop/settings/quickCss.css
 
 say "cloning Apollo, the part of this that actually does the work"
 clone() {
-    [ -d ~/Projects/"$1" ] && return
-    git clone https://github.com/Glory42/"$1".git ~/Projects/"$1" && git -C ~/Projects/"$1" remote set-url --push origin git@github.com:Glory42/"$1".git
+    [ -d "$2" ] && return
+    mkdir -p "$(dirname "$2")"
+    git clone https://github.com/Glory42/"$1".git "$2" && git -C "$2" remote set-url --push origin git@github.com:Glory42/"$1".git
 }
 
-clone apollo-qml
-link ~/Projects/apollo-qml ~/.config/quickshell
+clone apollo-qml "$SYSTEM/apollo-qml"
+link "$SYSTEM/apollo-qml" ~/.config/quickshell
 mkdir -p ~/.config/systemd/user
 link "$DOTS/systemd/apollo.service" ~/.config/systemd/user/apollo.service
 systemctl --user daemon-reload 2>/dev/null || true
@@ -117,11 +120,11 @@ systemctl --user enable apollo.service hyprpolkitagent.service hyprsunset.servic
     || echo "could not enable the session services: run systemctl --user enable apollo hyprpolkitagent hyprsunset after logging in"
 
 say "fetching the wallpapers, the heaviest part of a config with no code"
-clone wallpapers \
-    || echo "could not clone the wallpapers repo: themes will have no pictures until ~/Projects/wallpapers exists"
+clone wallpapers "$SYSTEM/wallpapers" \
+    || echo "could not clone the wallpapers repo: themes will have no pictures until $SYSTEM/wallpapers exists"
 for t in "$DOTS"/theme/themes/*/; do
     name=$(basename "$t")
-    [ -d ~/Projects/wallpapers/"$name" ] && link ~/Projects/wallpapers/"$name" "$t/wallpapers"
+    [ -d "$SYSTEM/wallpapers/$name" ] && link "$SYSTEM/wallpapers/$name" "$t/wallpapers"
 done
 
 echo 'foot.desktop' > ~/.config/xdg-terminals.list

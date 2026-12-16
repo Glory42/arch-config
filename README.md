@@ -7,8 +7,9 @@ The bar, launcher and lock screen live in [Apollo](https://github.com/Glory42/ap
 ## Install
 
 ```bash
-git clone git@github.com:Glory42/arch-config.git ~/Projects/hyprland-dots
-~/Projects/hyprland-dots/install.sh
+mkdir -p ~/Projects/system
+git clone git@github.com:Glory42/arch-config.git ~/Projects/system/hyprland-dots
+~/Projects/system/hyprland-dots/install.sh
 ```
 
 It installs the packages, links the configs into `~/.config` and clones Apollo. Log out, pick **Hyprland (uwsm-managed)** in ly, log back in, then run `set-theme Abyss` once.

@@ -36,7 +36,7 @@ agent's native config from it.
 ## Install
 
 ```bash
-~/Projects/hyprland-dots/agent/install.sh
+~/Projects/system/hyprland-dots/agent/install.sh
 ```
 
 It is idempotent. Existing real files are moved to `<path>.bak.<timestamp>`
