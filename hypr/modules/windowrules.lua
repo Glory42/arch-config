@@ -270,8 +270,8 @@ hl.window_rule({
 -- Other apps, same shape. Remove the "-- " in front of a block, or copy one and change the class.
 --
 -- hl.window_rule({
---     name      = "obsidian-to-workspace-4",
---     match     = { class = "md\\.obsidian\\.Obsidian" },
+--     name      = "myne-to-workspace-4",
+--     match     = { class = "md\\.myne\\.myne" },
 --     workspace = "4 silent",
 -- })
 --
