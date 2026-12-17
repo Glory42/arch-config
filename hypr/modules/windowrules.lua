@@ -222,6 +222,18 @@ hl.window_rule({
     move              = { "(monitor_w-window_w-40)", "(monitor_h*0.04)" },
 })
 
+hl.window_rule({
+    name        = "beeper-media-float",
+    match       = { class = "Beeper", title = "^Media in .*" },
+
+    float       = true,
+    pin         = true,
+    size        = { 640, 520 },
+    center      = true,
+    border_size = 0,
+    opacity     = "1 override 1 override",
+})
+
 -----------------------
 ---- DROPDOWN TERMINAL --
 -----------------------
